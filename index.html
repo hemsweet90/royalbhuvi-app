@@ -2526,5 +2526,66 @@
       }
     })();
   </script>
+  <!-- Firebase Phone OTP Container & SDK -->
+<div id="recaptcha-container"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import {
+    getAuth,
+    RecaptchaVerifier,
+    signInWithPhoneNumber
+  } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDwM_vhOML9sp16E07uc0y7C4wz8jB1u0M",
+    authDomain: "royalbhuvi-auth.firebaseapp.com",
+    projectId: "royalbhuvi-auth",
+    storageBucket: "royalbhuvi-auth.firebasestorage.app",
+    messagingSenderId: "1058964044267",
+    appId: "1:1058964044267:web:8b3dfda5a758dd06de01ae",
+    measurementId: "G-MLX76C3ZBN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  let confirmationResult = null;
+
+  function setupRecaptcha() {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+        size: "invisible"
+      });
+    }
+  }
+
+  window.sendRoyalOtp = async function (phoneNumber) {
+    const cleanNum = String(phoneNumber || "").trim();
+    if (!/^\+91[6-9]\d{9}$/.test(cleanNum)) {
+      throw new Error("Enter a valid 10-digit Indian mobile number");
+    }
+    setupRecaptcha();
+    confirmationResult = await signInWithPhoneNumber(
+      auth,
+      cleanNum,
+      window.recaptchaVerifier
+    );
+    return cleanNum;
+  };
+
+  window.verifyRoyalOtp = async function (otpCode) {
+    if (!confirmationResult) {
+      throw new Error("Please request OTP first");
+    }
+    const cleanOtp = String(otpCode || "").trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      throw new Error("Enter a valid 6-digit OTP");
+    }
+    const credential = await confirmationResult.confirm(cleanOtp);
+    return credential.user;
+  };
+</script>
+  
 </body>
 </html>
