@@ -1166,21 +1166,123 @@
           inp.value = '';
         }
       };
-            window.rbRenderGames = function () {
-        var grid = document.getElementById('gamesGrid36');
-        if (!grid) return;
-        var html = '';
-        for (var i = 1; i <= 36; i++) {
-          html += '<button type="button" class="rb-tile" onclick="rbGo(\'play\')">' +
-            '<div class="rb-art" style="background:linear-gradient(135deg,#1e293b,#0f172a);">' +
-            '<span class="rb-art-em">🎮</span>' +
-            '<span class="rb-art-tag">LIVE 3D</span>' +
-            '</div>' +
-            '<div style="font-size:11px;font-weight:800;">Arena Game #' + i + '</div>' +
-            '</button>';
-        }
-        grid.innerHTML = html;
-      };
+        
+window.rbRenderGames = function () {
+  var grid = document.getElementById('gamesGrid36');
+  if (!grid) return;
+
+  var games3D = [
+    { name: 'Royal Color 3D', tag: 'LIVE 3D', c1: '#ff3b5c', c2: '#7f1d1d', glow: 'rgba(255,59,92,0.45)', scene: 'color' },
+    { name: 'Aviator Sky 3D', tag: 'CRASH', c1: '#ff7b00', c2: '#6b2100', glow: 'rgba(255,123,0,0.45)', scene: 'crash' },
+    { name: '3D Lucky Dice', tag: 'DICE', c1: '#10e88a', c2: '#064e3b', glow: 'rgba(16,232,138,0.42)', scene: 'dice' },
+    { name: 'Gold Wheel 3D', tag: 'SPIN', c1: '#ffd000', c2: '#6b4900', glow: 'rgba(255,208,0,0.45)', scene: 'wheel' },
+    { name: 'Diamond Mines 3D', tag: 'MINES', c1: '#38bdf8', c2: '#0c4a6e', glow: 'rgba(56,189,248,0.45)', scene: 'mines' },
+    { name: 'Dragon Tiger 3D', tag: 'CARDS', c1: '#c084fc', c2: '#4c1d95', glow: 'rgba(192,132,252,0.45)', scene: 'cards' },
+    { name: 'Neon Plinko 3D', tag: 'DROP', c1: '#22d3ee', c2: '#134e4a', glow: 'rgba(34,211,238,0.42)', scene: 'plinko' },
+    { name: 'Ruby Vault 3D', tag: 'JACKPOT', c1: '#fb7185', c2: '#500724', glow: 'rgba(251,113,133,0.45)', scene: 'vault' }
+  ];
+
+  function build3DSvg(g, num) {
+    var art = '';
+
+    if (g.scene === 'color') {
+      art =
+        "<circle cx='82' cy='62' r='24' fill='url(#bRed)' filter='url(#drop)'/>" +
+        "<circle cx='120' cy='52' r='28' fill='url(#bGold)' filter='url(#drop)'/>" +
+        "<circle cx='158' cy='64' r='24' fill='url(#bGrn)' filter='url(#drop)'/>" +
+        "<ellipse cx='120' cy='43' rx='11' ry='5' fill='rgba(255,255,255,0.45)'/>";
+    } else if (g.scene === 'crash') {
+      art =
+        "<path d='M36 92 Q115 84 188 30' stroke='rgba(255,220,130,0.75)' stroke-width='3' stroke-dasharray='5 4' fill='none'/>" +
+        "<polygon points='166,34 202,24 186,56 177,43' fill='#ffffff' filter='url(#drop)'/>" +
+        "<polygon points='177,43 186,56 168,52' fill='#ff4d00'/>";
+    } else if (g.scene === 'dice') {
+      art =
+        "<g transform='translate(72,34) rotate(-12)'>" +
+          "<rect x='0' y='8' width='44' height='44' rx='10' fill='#f8fafc' filter='url(#drop)'/>" +
+          "<circle cx='14' cy='22' r='3.5' fill='#0f172a'/><circle cx='30' cy='38' r='3.5' fill='#0f172a'/><circle cx='22' cy='30' r='3.5' fill='#ef4444'/>" +
+        "</g>" +
+        "<g transform='translate(122,40) rotate(14)'>" +
+          "<rect x='0' y='8' width='44' height='44' rx='10' fill='#fef08a' filter='url(#drop)'/>" +
+          "<circle cx='13' cy='21' r='3.5' fill='#1e293b'/><circle cx='31' cy='21' r='3.5' fill='#1e293b'/><circle cx='13' cy='39' r='3.5' fill='#1e293b'/><circle cx='31' cy='39' r='3.5' fill='#1e293b'/>" +
+        "</g>";
+    } else if (g.scene === 'wheel') {
+      art =
+        "<circle cx='120' cy='60' r='36' fill='#111827' stroke='#ffd000' stroke-width='4' filter='url(#drop)'/>" +
+        "<path d='M120 60 L120 24 A36 36 0 0 1 151 42 Z' fill='#ef4444'/>" +
+        "<path d='M120 60 L151 42 A36 36 0 0 1 142 89 Z' fill='#10b981'/>" +
+        "<path d='M120 60 L142 89 A36 36 0 0 1 88 82 Z' fill='#3b82f6'/>" +
+        "<circle cx='120' cy='60' r='9' fill='#ffd000'/>";
+    } else if (g.scene === 'mines') {
+      art =
+        "<rect x='76' y='32' width='38' height='24' rx='6' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.35)'/>" +
+        "<rect x='124' y='32' width='38' height='24' rx='6' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.35)'/>" +
+        "<rect x='76' y='62' width='38' height='24' rx='6' fill='rgba(255,255,255,0.16)' stroke='rgba(255,255,255,0.35)'/>" +
+        "<polygon points='143,65 157,74 143,83 129,74' fill='#7dd3fc' filter='url(#drop)'/>";
+    } else if (g.scene === 'cards') {
+      art =
+        "<g transform='translate(84,30) rotate(-14)'>" +
+          "<rect width='36' height='52' rx='6' fill='#ffffff' filter='url(#drop)'/>" +
+          "<text x='18' y='33' font-size='20' text-anchor='middle' fill='#dc2626'>♥</text>" +
+        "</g>" +
+        "<g transform='translate(118,32) rotate(12)'>" +
+          "<rect width='36' height='52' rx='6' fill='#fef9c3' filter='url(#drop)'/>" +
+          "<text x='18' y='33' font-size='20' text-anchor='middle' fill='#111827'>♠</text>" +
+        "</g>";
+    } else if (g.scene === 'plinko') {
+      art =
+        "<circle cx='95' cy='34' r='3' fill='#e2e8f0'/><circle cx='120' cy='34' r='3' fill='#e2e8f0'/><circle cx='145' cy='34' r='3' fill='#e2e8f0'/>" +
+        "<circle cx='108' cy='50' r='3' fill='#e2e8f0'/><circle cx='133' cy='50' r='3' fill='#e2e8f0'/>" +
+        "<circle cx='120' cy='74' r='11' fill='#22d3ee' filter='url(#drop)'/>";
+    } else {
+      art =
+        "<polygon points='120,26 154,50 120,94 86,50' fill='url(#gemGrad)' stroke='#ffe4e6' stroke-width='1.5' filter='url(#drop)'/>" +
+        "<line x1='86' y1='50' x2='154' y2='50' stroke='rgba(255,255,255,0.55)' stroke-width='1.2'/>" +
+        "<line x1='120' y1='26' x2='120' y2='94' stroke='rgba(255,255,255,0.35)' stroke-width='1.2'/>";
+    }
+
+    var svg =
+      "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='116' viewBox='0 0 240 116'>" +
+      "<defs>" +
+        "<linearGradient id='bg3d' x1='0' y1='0' x2='1' y2='1'>" +
+          "<stop offset='0%' stop-color='" + g.c1 + "' stop-opacity='0.35'/>" +
+          "<stop offset='55%' stop-color='#0f172a'/>" +
+          "<stop offset='100%' stop-color='" + g.c2 + "'/>" +
+        "</linearGradient>" +
+        "<radialGradient id='bRed' cx='35%' cy='30%' r='65%'><stop offset='0%' stop-color='#ff8fa3'/><stop offset='100%' stop-color='#be123c'/></radialGradient>" +
+        "<radialGradient id='bGold' cx='35%' cy='30%' r='65%'><stop offset='0%' stop-color='#fef08a'/><stop offset='100%' stop-color='#ca8a04'/></radialGradient>" +
+        "<radialGradient id='bGrn' cx='35%' cy='30%' r='65%'><stop offset='0%' stop-color='#6ee7b7'/><stop offset='100%' stop-color='#047857'/></radialGradient>" +
+        "<linearGradient id='gemGrad' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fda4af'/><stop offset='50%' stop-color='#e11d48'/><stop offset='100%' stop-color='#4c0519'/></linearGradient>" +
+        "<filter id='drop' x='-20%' y='-20%' width='140%' height='140%'><feDropShadow dx='0' dy='6' stdDeviation='5' flood-color='#000000' flood-opacity='0.55'/></filter>" +
+      "</defs>" +
+      "<rect width='240' height='116' rx='10' fill='url(#bg3d)'/>" +
+      "<ellipse cx='120' cy='102' rx='72' ry='8' fill='rgba(0,0,0,0.45)'/>" +
+      art +
+      "<rect x='10' y='10' width='42' height='18' rx='6' fill='rgba(0,0,0,0.45)'/>" +
+      "<text x='31' y='22' font-size='10' font-weight='800' fill='#ffffff' text-anchor='middle' font-family='Arial,sans-serif'>G" + num + "</text>" +
+      "</svg>";
+
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  }
+
+  var html = '';
+  for (var i = 1; i <= 36; i++) {
+    var g = games3D[(i - 1) % games3D.length];
+    var title = g.name + ' ' + i;
+    var src = build3DSvg(g, i);
+
+    html +=
+      '<button type="button" class="rb-tile" onclick="rbGo(\'play\')" style="border-color:' + g.glow + ';box-shadow:0 8px 18px rgba(0,0,0,0.65),0 3px 0 #050811,inset 0 1px 0 rgba(255,255,255,0.18);">' +
+        '<div class="rb-art" style="position:relative;height:74px;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:#090d16;">' +
+          '<img src="' + src + '" alt="' + title + '" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';" />' +
+          '<span class="rb-art-tag" style="position:absolute;bottom:5px;right:5px;background:rgba(5,8,17,0.82);border:1px solid rgba(255,255,255,0.18);">' + g.tag + '</span>' +
+        '</div>' +
+        '<div style="font-size:11px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + title + '</div>' +
+      '</button>';
+  }
+
+  grid.innerHTML = html;
+};
 
       function renderAll() {
         var topBal = document.getElementById('topBal');
